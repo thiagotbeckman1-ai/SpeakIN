@@ -1,14 +1,15 @@
 // Edge Function "speakin-ai": conversas com tutores e personagens, entrevista da Victoria,
 // relatório da entrevista e lições sob medida. Valida o usuário, aplica cota diária e chama a Anthropic.
 // Segredos (painel do Supabase > Edge Functions > Secrets): ANTHROPIC_API_KEY.
-// Opcionais: AI_MODEL (padrão claude-opus-5-5), SPEAKIN_DAILY_LIMIT (padrão 60 chamadas por dia).
+// Opcionais: AI_MODEL_CHAT (padrão claude-sonnet-5-5) e AI_MODEL_REPORT (padrão claude-opus-5-5). Limites por plano em plans.js.
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { personaById } from "./personas.js";
+import { LIMITS } from "./plans.js";
 import { CHAT_SCHEMA, OPENING, REPORT_SCHEMA, LESSON_SCHEMA, chatSystem, reportSystem, lessonSystem, LANG, type ChatReq } from "./prompts.ts";
 
-const MODEL = Deno.env.get("AI_MODEL") || "claude-opus-5-5";
-const DAILY = Number(Deno.env.get("SPEAKIN_DAILY_LIMIT") || 60);
+const MODEL_CHAT = Deno.env.get("AI_MODEL_CHAT") || "claude-sonnet-5-5";
+const MODEL_REPORT = Deno.env.get("AI_MODEL_REPORT") || "claude-opus-5-5";
 const anthropic = new Anthropic();
 const admin = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
@@ -27,9 +28,9 @@ async function userId(req: Request): Promise<string | null> {
 }
 
 // Uma chamada à IA com resposta em JSON validado pelo esquema.
-async function ask(system: string, messages: Anthropic.Beta.BetaMessageParam[], schema: Record<string, unknown>, effort: "low" | "medium", maxTokens: number) {
+async function ask(model: string, system: string, messages: Anthropic.Beta.BetaMessageParam[], schema: Record<string, unknown>, effort: "low" | "medium", maxTokens: number) {
   const res = await anthropic.beta.messages.create({
-    model: MODEL,
+    model,
     max_tokens: maxTokens,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
@@ -77,14 +78,23 @@ Deno.serve(async (req) => {
   if (!["chat", "report", "lesson"].includes(task)) return json({ error: "Tarefa desconhecida." }, 400);
 
   const db = admin();
-  const { data: left, error: qErr } = await db.rpc("sp_take_quota", { p_user: uid, p_limit: DAILY });
-  if (qErr) return json({ error: "Serviço indisponível agora. Tente de novo em instantes." }, 503);
-  if (left === -1) return json({ error: `Você usou as ${DAILY} interações de IA de hoje. Amanhã tem mais! Enquanto isso, lições, exercícios e revisão continuam liberados.` }, 429);
+  const { data: q, error: qErr } = await db.rpc("sp_take_quota_plan", { p_user: uid, p_free_day: LIMITS.freeDay, p_pro_day: LIMITS.proDay, p_pro_month: LIMITS.proMonth });
+  if (qErr || !q) return json({ error: "Serviço indisponível agora. Tente de novo em instantes." }, 503);
+  if (!q.pro && task !== "chat") {
+    if (q.ok) await db.rpc("sp_refund_quota", { p_user: uid });
+    return json({ code: "pro", error: task === "report" ? "A avaliação com nota da Victoria faz parte do SpeakIN Pro." : "Lições sob medida fazem parte do SpeakIN Pro." }, 402);
+  }
+  if (!q.ok) return json({ code: "limit", error: q.pro
+    ? (q.reason === "month"
+      ? `Você chegou ao limite de uso justo do mês (${LIMITS.proMonth} conversas). Ele renova no dia 1º.`
+      : `Você usou as ${LIMITS.proDay} conversas de hoje. Amanhã tem mais!`)
+    : `Você usou as ${LIMITS.freeDay} conversas grátis de hoje. Assine o Pro para conversar até ${LIMITS.proDay} vezes por dia.` }, 429);
+  const left = q.left_day;
 
   try {
     if (task === "chat") {
       const r = validChat(body);
-      const out = await ask(chatSystem(r), history(r.messages), CHAT_SCHEMA, "low", 2000);
+      const out = await ask(MODEL_CHAT, chatSystem(r), history(r.messages), CHAT_SCHEMA, "low", 2000);
       const c = out.correction;
       return json({
         reply: out.reply, translation: out.translation, tip: out.tip || "",
@@ -99,7 +109,7 @@ Deno.serve(async (req) => {
       if (r.persona !== "victoria" || !r.interview) throw new UserError("Avaliação disponível só para entrevistas.");
       const transcript = (Array.isArray(r.messages) ? r.messages.slice(-60) : [])
         .map((m) => `${m.role === "user" ? "CANDIDATE" : "RECRUITER"}: ${String(m.content).slice(0, 1500)}`).join("\n\n");
-      const out = await ask(reportSystem(r), [{ role: "user", content: `<transcript>\n${transcript}\n</transcript>\nWrite the evaluation now.` }], REPORT_SCHEMA, "medium", 8000);
+      const out = await ask(MODEL_REPORT, reportSystem(r), [{ role: "user", content: `<transcript>\n${transcript}\n</transcript>\nWrite the evaluation now.` }], REPORT_SCHEMA, "medium", 8000);
       const clamp = (n: unknown) => Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
       out.overall_score = clamp(out.overall_score);
       out.competencies = (out.competencies || []).map((x: { score: unknown }) => ({ ...x, score: clamp(x.score) }));
@@ -111,7 +121,7 @@ Deno.serve(async (req) => {
     if (!LANG[lang] || lang === "br") throw new UserError("Idioma não suportado.");
     if (topic.length < 3) throw new UserError("Escreva o tema da lição.");
     const level = /^[A-C][12]$/.test(String(body.level)) ? String(body.level) : "B1";
-    const out = await ask(lessonSystem(lang, String(body.accent || ""), level), [{ role: "user", content: `<topic>${topic}</topic>` }], LESSON_SCHEMA, "low", 3000);
+    const out = await ask(MODEL_CHAT, lessonSystem(lang, String(body.accent || ""), level), [{ role: "user", content: `<topic>${topic}</topic>` }], LESSON_SCHEMA, "low", 3000);
     return json({ title: out.title, words: (out.words || []).slice(0, 10), phrases: (out.phrases || []).slice(0, 6) });
   } catch (e) {
     await db.rpc("sp_refund_quota", { p_user: uid });

@@ -34,7 +34,7 @@ export function renderAuth(root) {
         <button class="btn pr block" id="local">Começar agora ${icon("next", 17)}</button>
         <p class="mut small" style="margin:0">As contas com login e a IA ao vivo entram no ar quando o servidor do SpeakIN for ativado. Até lá, as conversas funcionam em modo demonstração.</p>
       </div>`}
-      <p class="mut tiny" style="margin-top:18px">Ao continuar você concorda com os termos de uso e a política de privacidade. Áudio do microfone é processado pelo seu navegador e não é gravado pelo SpeakIN.</p>
+      <p class="mut tiny" style="margin-top:18px">Ao continuar você concorda com os <a href="../termos.html" target="_blank">Termos de Uso</a> e a <a href="../privacidade.html" target="_blank">Política de Privacidade</a>. Áudio do microfone é processado pelo seu navegador e não é gravado pelo SpeakIN.</p>
     </div></div>`;
     $$("[data-m]", root).forEach((b) => (b.onclick = () => { mode = b.dataset.m; draw(); }));
     const local = $("#local", root); if (local) local.onclick = () => { be.setLocalMode(true); window.SpeakIN.route(); };
@@ -181,6 +181,7 @@ export function renderProfile(v) {
       <div style="flex:1;min-width:0"><b style="font-size:18px">${esc(p.name || "Aluno")}</b><div class="mut small">${u ? esc(u.email) : "Modo local · salvo neste aparelho"}</div>
       <div class="small" style="margin-top:4px">${langBadge(p.lang)} ${esc(l.name)} · ${p.level} · ${esc(l.accents.find((a) => a.code === p.accent)?.name || "")}</div></div>
     </div>
+    <a class="card tap row" href="#/plano" style="color:inherit;margin-top:14px"><div class="iconbtn" style="border:0;background:var(--goldSoft);color:var(--gold)">${icon("star")}</div><div style="flex:1"><b>Meu plano</b><div class="mut small">Grátis ou Pro · uso de hoje · assinatura</div></div>${icon("next")}</a>
     <div class="section"><h2>Plano de estudos</h2><a class="btn soft sm" href="#/boas-vindas">${icon("refresh", 15)} Refazer</a></div>
     <div class="card flat col">
       <div class="row between"><span>Objetivos</span><b class="small" style="text-align:right">${p.goals.map((g) => GOALS.find((x) => x.id === g)?.name).filter(Boolean).join(", ") || "–"}</b></div>

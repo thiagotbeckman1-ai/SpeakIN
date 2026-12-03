@@ -1,11 +1,12 @@
 import * as store from "./store.js";
 import * as be from "./backend.js";
 import { icon } from "./icons.js";
-import { toast } from "./ui.js";
+import { toast, sheet } from "./ui.js";
 import { renderHome } from "./views/home.js";
 import { renderLearn, renderLesson, renderPractice, renderReview } from "./views/learn.js";
 import { renderTalk, renderChat, renderInterviewSetup, renderReport } from "./views/chat.js";
 import { renderAuth, renderOnboarding, renderProgress, renderProfile } from "./views/profile.js";
+import { renderPlan, paywallSheet } from "./views/plan.js";
 
 const NAV = [
   { href: "#/inicio", label: "Início", ic: "home" },
@@ -49,6 +50,7 @@ const ROUTES = [
   [/^#\/relatorio\/(\d+)$/, (m) => (v) => renderReport(v, +m[1])],
   [/^#\/progresso$/, () => renderProgress],
   [/^#\/perfil$/, () => renderProfile],
+  [/^#\/plano/, () => renderPlan],
 ];
 
 async function route() {
@@ -80,6 +82,15 @@ store.onEvent((type, d) => {
 store.subscribe(applyTheme);
 
 window.addEventListener("hashchange", route);
+addEventListener("speakin-new-password", () => {
+  const { el, close } = sheet(`<div class="col"><h2>Crie sua nova senha</h2><label class="field">Nova senha<input class="input" type="password" id="np" minlength="8" autocomplete="new-password"></label><p class="err" id="er"></p><button class="btn pr block" id="ok">Salvar senha</button></div>`);
+  el.querySelector("#ok").onclick = async () => {
+    const pw = el.querySelector("#np").value;
+    if (pw.length < 8) { el.querySelector("#er").textContent = "A senha precisa ter pelo menos 8 caracteres."; return; }
+    try { await be.setNewPassword(pw); close(); toast("Senha alterada!", "", "check"); } catch (e) { el.querySelector("#er").textContent = e.message; }
+  };
+});
+addEventListener("speakin-paywall", (e) => paywallSheet(e.detail.msg));
 export const go = (h) => { if (location.hash === h) route(); else location.hash = h; };
 window.SpeakIN = { go, route };
 

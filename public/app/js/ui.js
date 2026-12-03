@@ -6,7 +6,7 @@ export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 export const initials = (name) => name.replace(/^(Rei|King)\s+/, "").split(/\s+/).filter((w) => /^[A-ZÀ-Ú]/.test(w)).slice(0, 2).map((w) => w[0]).join("");
-export const PHOTOS = new Set(["vangogh","davinci","frida","einstein","seneca","curie","salomao","cleopatra","shakespeare","sophia","marcus","emma","kenji","victoria"]);
+export const PHOTOS = new Set(["vangogh","davinci","seneca","curie","salomao","cleopatra","shakespeare","napoleao","santosdumont","lovelace","tesla","mozart","marcopolo","socrates","darwin","sophia","marcus","emma","kenji","victoria","lucas","priya"]);
 export function avatar(p, size = "", base = "") {
   const hist = p.kind === "historical";
   if (PHOTOS.has(p.id)) return `<div class="av photo ${size}" aria-hidden="true"><img src="${base}img/personas/${p.id}.jpg" alt="" loading="lazy"></div>`;

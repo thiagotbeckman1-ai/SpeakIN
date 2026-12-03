@@ -37,7 +37,7 @@ export function renderTalk(v) {
     </div>
     ${tab === "t"
       ? `<p class="mut" style="margin-top:0">Cada tutor domina um tema. Fale pelo microfone ou digite: eles corrigem com carinho, traduzem e sugerem palavras novas.</p><div class="grid2">${TUTORS.map(tutorCard).join("")}</div>`
-      : `<p class="mut" style="margin-top:0">Converse sobre qualquer assunto com quem fez história. Cada um responde com a personalidade e o contexto da sua época: pergunte ao Einstein o que ele acha da IA e veja a reação de quem nunca viu um computador.</p><div class="grid2">${HISTORICAL.map(histCard).join("")}</div>`}
+      : `<p class="mut" style="margin-top:0">Converse sobre qualquer assunto com quem fez história. Cada um responde com a personalidade e o contexto da sua época: pergunte ao Tesla o que ele acha da IA e veja a reação de quem nunca viu um computador.</p><div class="grid2">${HISTORICAL.map(histCard).join("")}</div>`}
   `;
 }
 

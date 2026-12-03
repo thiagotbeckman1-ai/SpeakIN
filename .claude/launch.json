@@ -4,20 +4,57 @@
     {
       "name": "video",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["-y", "http-server", "C:/Users/PC/AppData/Local/Temp/claude/e27b457f313508e8/d52d2001-ddcb-43f2-8398-bca7634ad715/scratchpad/video", "-p", "5199", "-s"],
+      "runtimeArgs": [
+        "-y",
+        "http-server",
+        "C:/Users/PC/AppData/Local/Temp/claude/e27b457f313508e8/d52d2001-ddcb-43f2-8398-bca7634ad715/scratchpad/video",
+        "-p",
+        "5199",
+        "-s"
+      ],
       "port": 5199
     },
     {
       "name": "gts",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["-y", "http-server", "C:/Users/PC/Desktop/Thiago/GTS/site", "-p", "5181", "-c-1", "-s"],
+      "runtimeArgs": [
+        "-y",
+        "http-server",
+        "C:/Users/PC/Desktop/Thiago/GTS/site",
+        "-p",
+        "5181",
+        "-c-1",
+        "-s"
+      ],
       "port": 5181
     },
     {
       "name": "speakin",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["-y", "http-server", "public", "-p", "5180", "-c-1", "-s"],
+      "runtimeArgs": [
+        "-y",
+        "http-server",
+        "public",
+        "-p",
+        "5180",
+        "-c-1",
+        "-s"
+      ],
       "port": 5180
+    },
+    {
+      "name": "painel-gts",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "http-server",
+        "C:/Users/PC/Desktop/Thiago/GTS/painel-gts",
+        "-p",
+        "8767",
+        "-c-1",
+        "-s"
+      ],
+      "port": 8767
     }
   ]
 }

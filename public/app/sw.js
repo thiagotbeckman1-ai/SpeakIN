@@ -1,11 +1,11 @@
 // Service worker do SpeakIN: abre sem internet (lições, exercícios e revisão funcionam offline).
 // Ao publicar uma versão nova, aumente VERSION.
-const VERSION = "speakin-v3";
+const VERSION = "speakin-v7";
 const SHELL = [
   "./", "index.html", "app.css", "manifest.webmanifest", "icons/favicon.png", "icons/logo.png", "icons/icon-192.png",
   "js/main.js", "js/config.js", "js/store.js", "js/backend.js", "js/speech.js", "js/micui.js", "js/ui.js", "js/icons.js", "js/demo.js",
   "js/data/languages.js", "js/data/lessons.js", "js/data/personas.js",
-  "js/views/home.js", "js/views/learn.js", "js/views/chat.js", "js/views/profile.js",
+  "js/views/home.js", "js/views/learn.js", "js/views/chat.js", "js/views/profile.js", "js/views/plan.js", "js/data/plans.js",
 ];
 
 self.addEventListener("install", (e) => {
