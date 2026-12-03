@@ -122,7 +122,7 @@ export function renderOnboarding(root) {
   const bind = () => {
     const nx = $("#next", root), pv = $("#prev", root);
     if (pv) pv.onclick = () => { step--; draw(); };
-    if (step === 0) { const n = $("#name", root); n.focus(); n.oninput = () => (d.name = n.value.trim()); n.onkeydown = (e) => e.key === "Enter" && nx.click(); }
+    if (step === 0) { const n = $("#name", root); if (!/iP(hone|ad|od)/.test(navigator.userAgent)) n.focus(); n.oninput = () => { d.name = n.value.trim(); store.set((st) => { st.profile.name = d.name; }, { silent: true }); }; n.onkeydown = (e) => e.key === "Enter" && nx.click(); }
     $$("[data-l]", root).forEach((b) => (b.onclick = () => { d.lang = b.dataset.l; d.accent = langById(d.lang).accents[0].code; draw(); }));
     $$("[data-a]", root).forEach((b) => (b.onclick = () => { d.accent = b.dataset.a; draw(); }));
     $$("[data-lv]", root).forEach((b) => (b.onclick = () => { d.level = b.dataset.lv; draw(); }));

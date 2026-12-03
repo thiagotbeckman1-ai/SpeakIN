@@ -1,6 +1,6 @@
 // Service worker do SpeakIN: abre sem internet (lições, exercícios e revisão funcionam offline).
 // Ao publicar uma versão nova, aumente VERSION.
-const VERSION = "speakin-v9";
+const VERSION = "speakin-v10";
 const SHELL = [
   "./", "index.html", "app.css", "manifest.webmanifest", "icons/favicon.png", "icons/logo.png", "icons/logo.svg", "icons/icon-192.png",
   "js/main.js", "js/update.js", "js/config.js", "js/store.js", "js/backend.js", "js/speech.js", "js/micui.js", "js/ui.js", "js/icons.js", "js/demo.js",

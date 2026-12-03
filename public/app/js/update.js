@@ -2,11 +2,12 @@
 // aviso "Nova versão disponível" quando há versão nova esperando, e botão "Atualizar o app" no perfil.
 import { esc } from "./ui.js";
 
-let reloading = false;
+let reloading = false, requested = false;
 
 export function initUpdates() {
   if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (reloading) return; reloading = true; location.reload(); });
+  // só recarrega quando o aluno pediu a atualização (na 1ª instalação o service worker assume a página sozinho e recarregar apagava o que estava sendo digitado)
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (reloading || !requested) return; reloading = true; location.reload(); });
   navigator.serviceWorker.register("sw.js").then((reg) => {
     const watch = (w) => w && w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) banner(w); });
     if (reg.waiting && navigator.serviceWorker.controller) banner(reg.waiting);
@@ -28,7 +29,7 @@ function banner(worker) {
     <button class="btn ghost sm" style="color:var(--bg);border-color:rgba(255,255,255,.35)" data-later>Depois</button>
     <button class="btn pr sm" data-now>Atualizar</button>`;
   d.querySelector("[data-later]").onclick = () => d.remove();
-  d.querySelector("[data-now]").onclick = () => { d.querySelector("[data-now]").textContent = "Atualizando…"; worker.postMessage({ type: "SKIP_WAITING" }); };
+  d.querySelector("[data-now]").onclick = () => { d.querySelector("[data-now]").textContent = "Atualizando…"; requested = true; worker.postMessage({ type: "SKIP_WAITING" }); };
   document.body.appendChild(d);
 }
 
@@ -43,7 +44,7 @@ export async function forceUpdate() {
       const t = setTimeout(() => res(null), 8000);
       inst.addEventListener("statechange", () => { if (inst.state === "installed") { clearTimeout(t); res(reg.waiting || inst); } });
     }));
-    if (w && navigator.serviceWorker.controller) { w.postMessage({ type: "SKIP_WAITING" }); return; } // controllerchange recarrega
+    if (w && navigator.serviceWorker.controller) { requested = true; w.postMessage({ type: "SKIP_WAITING" }); return; } // controllerchange recarrega
   }
   if ("caches" in window) { const keys = await caches.keys(); await Promise.all(keys.map((k) => caches.delete(k))); }
   location.reload();
