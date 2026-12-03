@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1D4ED8"/>
+      <stop offset="1" stop-color="#2F80FF"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6FB5"/><stop offset="1" stop-color="#F0388F"/></linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5BE38A"/><stop offset="1" stop-color="#22B85A"/></linearGradient>
+    <linearGradient id="yellow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE15A"/><stop offset="1" stop-color="#FFC21A"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0B2A7A" flood-opacity=".35"/></filter>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- balão grande branco -->
+  <path filter="url(#sh)" d="M256 92c-96 0-172 66-172 150 0 44 21 83 55 110l-18 70 76-38c18 5 38 8 59 8 96 0 172-66 172-150S352 92 256 92z" fill="#FFFFFF"/>
+  <!-- balões coloridos (conversa em vários idiomas) -->
+  <g filter="url(#sh)">
+    <rect x="150" y="190" width="116" height="78" rx="22" fill="url(#green)"/>
+    <path d="M178 262l-6 26 26-20z" fill="#22B85A"/>
+    <circle cx="186" cy="229" r="9" fill="#fff"/><circle cx="208" cy="229" r="9" fill="#fff"/><circle cx="230" cy="229" r="9" fill="#fff"/>
+    <rect x="236" y="150" width="122" height="78" rx="22" fill="url(#pink)"/>
+    <path d="M330 222l8 24-26-18z" fill="#F0388F"/>
+    <rect x="258" y="176" width="78" height="9" rx="4.5" fill="#fff"/><rect x="258" y="194" width="56" height="9" rx="4.5" fill="#fff"/>
+    <rect x="250" y="246" width="110" height="70" rx="22" fill="url(#yellow)"/>
+    <path d="M334 312l8 22-24-16z" fill="#FFC21A"/>
+    <rect x="270" y="270" width="70" height="9" rx="4.5" fill="#fff" opacity=".95"/><rect x="270" y="287" width="44" height="9" rx="4.5" fill="#fff" opacity=".95"/>
+  </g>
+</svg>
