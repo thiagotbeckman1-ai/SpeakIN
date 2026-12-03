@@ -7,6 +7,7 @@ import { renderLearn, renderLesson, renderPractice, renderReview } from "./views
 import { renderTalk, renderChat, renderInterviewSetup, renderReport } from "./views/chat.js";
 import { renderAuth, renderOnboarding, renderProgress, renderProfile } from "./views/profile.js";
 import { renderPlan, paywallSheet } from "./views/plan.js";
+import { initUpdates } from "./update.js";
 
 const NAV = [
   { href: "#/inicio", label: "Início", ic: "home" },
@@ -99,5 +100,5 @@ window.SpeakIN = { go, route };
   try { await be.initBackend(); } catch (e) { console.warn("Servidor indisponível; seguindo em modo local.", e); }
   be.onAuth(() => route());
   route();
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  initUpdates();
 })();

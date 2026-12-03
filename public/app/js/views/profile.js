@@ -4,6 +4,7 @@ import { icon } from "../icons.js";
 import { esc, $, $$, toast, sheet, langBadge } from "../ui.js";
 import { LANGUAGES, LEVELS, GOALS, langById } from "../data/languages.js";
 import { weekStrip } from "./home.js";
+import { forceUpdate } from "../update.js";
 
 const DOW = ["D", "S", "T", "Q", "Q", "S", "S"];
 
@@ -206,6 +207,7 @@ export function renderProfile(v) {
     </div>
     <div class="section"><h2>App</h2></div>
     <div class="card flat col">
+      <button class="btn ghost" id="upd">${icon("refresh", 17)} Atualizar o app</button>
       <button class="btn ghost" id="install">${icon("sparkle", 17)} Instalar o SpeakIN no celular/computador</button>
       ${u ? `<button class="btn ghost" id="out">${icon("logout", 17)} Sair</button><button class="btn ghost" id="del" style="color:var(--er)">${icon("trash", 17)} Excluir minha conta e dados</button>`
         : `${be.hasBackend() ? `<button class="btn pr" id="login">Criar conta para salvar na nuvem</button>` : ""}<button class="btn ghost" id="wipe" style="color:var(--er)">${icon("trash", 17)} Apagar dados deste aparelho</button>`}
@@ -222,6 +224,7 @@ export function renderProfile(v) {
   $("#as", v).onchange = (e) => store.set((st) => (st.settings.autoSpeak = e.target.checked), { silent: true });
   $("#asd", v).onchange = (e) => store.set((st) => (st.settings.autoSend = e.target.checked), { silent: true });
   $("#ics", v).onclick = () => downloadIcs(p);
+  $("#upd", v).onclick = async (e) => { e.target.disabled = true; e.target.textContent = "Atualizando…"; try { await forceUpdate(); } catch (_) { location.reload(); } };
   $("#install", v).onclick = async () => {
     if (installEvt) { installEvt.prompt(); installEvt = null; return; }
     sheet(`<div class="col"><h2>Instalar o app</h2>

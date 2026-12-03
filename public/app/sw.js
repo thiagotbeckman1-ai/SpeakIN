@@ -1,16 +1,18 @@
 // Service worker do SpeakIN: abre sem internet (lições, exercícios e revisão funcionam offline).
 // Ao publicar uma versão nova, aumente VERSION.
-const VERSION = "speakin-v8";
+const VERSION = "speakin-v9";
 const SHELL = [
   "./", "index.html", "app.css", "manifest.webmanifest", "icons/favicon.png", "icons/logo.png", "icons/logo.svg", "icons/icon-192.png",
-  "js/main.js", "js/config.js", "js/store.js", "js/backend.js", "js/speech.js", "js/micui.js", "js/ui.js", "js/icons.js", "js/demo.js",
+  "js/main.js", "js/update.js", "js/config.js", "js/store.js", "js/backend.js", "js/speech.js", "js/micui.js", "js/ui.js", "js/icons.js", "js/demo.js",
   "js/data/languages.js", "js/data/lessons.js", "js/data/personas.js",
   "js/views/home.js", "js/views/learn.js", "js/views/chat.js", "js/views/profile.js", "js/views/plan.js", "js/data/plans.js",
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // A versão nova espera o aluno tocar em "Atualizar" (aviso no app), como no DataPlay.
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)));
 });
+self.addEventListener("message", (e) => { if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
